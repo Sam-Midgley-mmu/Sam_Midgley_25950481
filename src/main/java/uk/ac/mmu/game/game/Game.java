@@ -1,88 +1,90 @@
 package uk.ac.mmu.game.game;
 
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import uk.ac.mmu.game.board.Board;
 import uk.ac.mmu.game.dice.DiceShaker;
 import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.player.PlayerColour;
 import uk.ac.mmu.game.rules.endRules.EndRule;
 
-import java.util.List;
-import java.util.Objects;
-
 public class Game {
 
-    private final Board board;
-    private final List<Player> players;
-    private final DiceShaker diceShaker;
-    private final EndRule endRule;
+  private final Board board;
+  private final List<Player> players;
+  private final DiceShaker diceShaker;
+  private final EndRule endRule;
+  private final AtomicReference<GameState> state = new AtomicReference<>(GameState.READY);
 
-    public Game(
-            Board board,
-            List<Player> players,
-            DiceShaker diceShaker,
-            EndRule endRule) {
+  public Game(Board board, List<Player> players, DiceShaker diceShaker, EndRule endRule) {
 
-        this.board = board;
-        this.players = players;
-        this.diceShaker = diceShaker;
-        this.endRule = endRule;
+    this.board = board;
+    this.players = players;
+    this.diceShaker = diceShaker;
+    this.endRule = endRule;
 
-        if (this.players.isEmpty()) {
-            throw new IllegalArgumentException("A game needs at least one player");
-        }
+    if (this.players.isEmpty()) {
+      throw new IllegalArgumentException("A game needs at least one player");
+    }
+  }
+
+  public GameState getState() {
+    return state.get();
+  }
+
+  public void play() {
+    if (!state.compareAndSet(GameState.READY, GameState.IN_PROGRESS)) {
+      throw new IllegalStateException("Game cannot be played from state " + state.get());
     }
 
-    public void play() {
-        int currentPlayer = 0;
+    try {
+      int currentPlayer = 0;
 
-        while (true) {
-            Player player = players.get(currentPlayer);
-            int roll = diceShaker.roll();
+      while (true) {
+        Player player = players.get(currentPlayer);
+        int roll = diceShaker.roll();
 
-            int before = player.getPosition();
-            int endPosition = getEndPosition(player);
-            int movement = getMovement(player, roll);
+        int before = player.getPosition();
+        int endPosition = getEndPosition(player);
+        int movement = getMovement(player, roll);
 
-            int after = endRule.apply(
-                    before,
-                    movement,
-                    endPosition);
+        int after = endRule.apply(before, movement, endPosition);
 
-            player.moveTo(after);
+        player.moveTo(after);
 
-            System.out.printf(
-                    "%s rolls %d: %d -> %d%n",
-                    player.getColour(),
-                    roll,
-                    before,
-                    after);
+        System.out.printf("%s rolls %d: %d -> %d%n", player.getColour(), roll, before, after);
 
-            if (after == endPosition) {
-                System.out.println(player.getColour() + " wins!");
-                return;
-            }
-
-            currentPlayer = (currentPlayer + 1) % players.size();
+        if (after == endPosition) {
+          state.set(GameState.FINISHED);
+          System.out.println(player.getColour() + " wins!");
+          return;
         }
+
+        currentPlayer = (currentPlayer + 1) % players.size();
+      }
+    } catch (RuntimeException | Error exception) {
+      state.compareAndSet(GameState.IN_PROGRESS, GameState.FAILED);
+      throw exception;
+    }
+  }
+
+  private int getEndPosition(Player player) {
+    if (player.getColour() == PlayerColour.RED) {
+      return board.getEndPositionForRed();
     }
 
-    private int getEndPosition(Player player) {
-        if (player.getColour() == PlayerColour.RED) {
-            return board.getEndPositionForRed();
-        }
-
-        if (player.getColour() == PlayerColour.BLUE) {
-            return board.getEndPositionForBlue();
-        }
-
-        return board.getEndPositionForRed();
+    if (player.getColour() == PlayerColour.BLUE) {
+      return board.getEndPositionForBlue();
     }
 
-    private int getMovement(Player player, int roll) {
-        if (player.getColour() == PlayerColour.BLUE) {
-            return -roll;
-        }
+    return board.getEndPositionForRed();
+  }
 
-        return roll;
+  private int getMovement(Player player, int roll) {
+    if (player.getColour() == PlayerColour.BLUE) {
+      return -roll;
     }
+
+    return roll;
+  }
 }

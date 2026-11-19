@@ -2,22 +2,22 @@ package uk.ac.mmu.game.rules.endRules;
 
 public class ExactEndRule implements EndRule {
 
-    @Override
-    public int apply(int currentPosition, int roll, int endPosition) {
-        int newPosition = currentPosition + roll;
+  @Override
+  public int apply(int currentPosition, int roll, int endPosition) {
+    int newPosition = currentPosition + roll;
 
-        if (roll >= 0 && newPosition > endPosition) {
-            int overshoot = newPosition - endPosition;
-            return endPosition - overshoot;
-        }
-
-        if (roll < 0 && newPosition < endPosition) {
-            int overshoot = endPosition - newPosition;
-            return endPosition + overshoot;
-        }
-
-        return newPosition;
+    if (roll >= 0 && newPosition > endPosition) {
+      int overshoot = newPosition - endPosition;
+      return endPosition - overshoot;
     }
+
+    if (roll < 0 && newPosition < endPosition) {
+      int overshoot = endPosition - newPosition;
+      return endPosition + overshoot;
+    }
+
+    return newPosition;
+  }
 }
 /*
 This should bounce the player back by the amount they overshot the end position */

@@ -4,9 +4,9 @@ import uk.ac.mmu.game.dice.DiceShaker;
 
 public abstract class DiceShakerDecorator implements DiceShaker {
 
-    protected final DiceShaker shaker;
+  protected final DiceShaker shaker;
 
-    public DiceShakerDecorator(DiceShaker shaker) {
-        this.shaker = shaker;
-    }
+  public DiceShakerDecorator(DiceShaker shaker) {
+    this.shaker = shaker;
+  }
 }
