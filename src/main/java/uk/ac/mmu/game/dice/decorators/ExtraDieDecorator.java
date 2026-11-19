@@ -1,4 +1,6 @@
-package uk.ac.mmu.game.dice;
+package uk.ac.mmu.game.dice.decorators;
+
+import uk.ac.mmu.game.dice.DiceShaker;
 
 import java.util.Random;
 

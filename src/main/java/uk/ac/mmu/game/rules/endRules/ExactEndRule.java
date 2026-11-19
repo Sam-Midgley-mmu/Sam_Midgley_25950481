@@ -1,13 +1,20 @@
 package uk.ac.mmu.game.rules.endRules;
 
 public class ExactEndRule implements EndRule {
+
     @Override
     public int apply(int currentPosition, int roll, int endPosition) {
-        int newPosition = Math.min(currentPosition + roll, endPosition);
-        if (newPosition == endPosition)
-            return endPosition;
+        int newPosition = currentPosition + roll;
 
-        if (newPosition > endPosition) return endPosition - (newPosition - endPosition);
+        if (roll >= 0 && newPosition > endPosition) {
+            int overshoot = newPosition - endPosition;
+            return endPosition - overshoot;
+        }
+
+        if (roll < 0 && newPosition < endPosition) {
+            int overshoot = endPosition - newPosition;
+            return endPosition + overshoot;
+        }
 
         return newPosition;
     }

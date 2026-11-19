@@ -1,18 +1,33 @@
 package uk.ac.mmu.game.player;
 
 public class Player {
-    private final String name;
+
+    private final PlayerColour colour;
     private int position;
 
-    public Player(String name, int startPosition) {
-        this.name = name;
+    public Player(PlayerColour colour, int startPosition) {
+        this.colour = colour;
         this.position = startPosition;
     }
 
-    public String getName() { return name; }
-    public int getPosition() { return position; }
+    public PlayerColour getColour() {
+        return colour;
+    }
 
-    public void moveTo(int newPos) {
-        this.position = newPos;
+    public int getPosition() {
+        return position;
+    }
+
+    public void moveBy(int spaces) {
+        position += spaces;
+    }
+
+    public void moveTo(int position) {
+        this.position = position;
+    }
+
+    @Override
+    public String toString() {
+        return colour + " on square " + position;
     }
 }

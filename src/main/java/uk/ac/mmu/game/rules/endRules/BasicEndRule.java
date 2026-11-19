@@ -1,9 +1,14 @@
 package uk.ac.mmu.game.rules.endRules;
 
 public class BasicEndRule implements EndRule {
+
     @Override
     public int apply(int currentPosition, int roll, int endPosition) {
-        return Math.min(currentPosition + roll, endPosition);
+        if (roll >= 0) {
+            return Math.min(currentPosition + roll, endPosition);
+        }
+
+        return Math.max(currentPosition + roll, endPosition);
     }
 }
 

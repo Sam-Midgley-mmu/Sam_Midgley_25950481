@@ -1,52 +1,88 @@
 package uk.ac.mmu.game.game;
 
 import uk.ac.mmu.game.board.Board;
-import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.dice.DiceShaker;
-import uk.ac.mmu.game.rules.endRules.BasicEndRule;
+import uk.ac.mmu.game.player.Player;
+import uk.ac.mmu.game.player.PlayerColour;
 import uk.ac.mmu.game.rules.endRules.EndRule;
-import uk.ac.mmu.game.rules.endRules.ExactEndRule;
+
+import java.util.List;
+import java.util.Objects;
 
 public class Game {
 
     private final Board board;
-    private final Board largeBoard;
-    private final Player red;
-    private final Player blue;
+    private final List<Player> players;
     private final DiceShaker diceShaker;
+    private final EndRule endRule;
 
-    public Game(Board board, Board largeBoard, Player red, Player blue, DiceShaker diceShaker, EndRule basicEnd) {
+    public Game(
+            Board board,
+            List<Player> players,
+            DiceShaker diceShaker,
+            EndRule endRule) {
+
         this.board = board;
-        this.largeBoard = largeBoard;
-        this.red = red;
-        this.blue = blue;
+        this.players = players;
         this.diceShaker = diceShaker;
+        this.endRule = endRule;
+
+        if (this.players.isEmpty()) {
+            throw new IllegalArgumentException("A game needs at least one player");
+        }
     }
 
     public void play() {
-        Player player1 = red;
-        Player player2 = blue;
+        int currentPlayer = 0;
 
         while (true) {
+            Player player = players.get(currentPlayer);
             int roll = diceShaker.roll();
-            int before = player1.getPosition();
-            int after = before + roll;
 
-            player1.moveTo(after);
+            int before = player.getPosition();
+            int endPosition = getEndPosition(player);
+            int movement = getMovement(player, roll);
 
-            System.out.printf("%s rolls %d: %d -> %d%n",
-                    player1.getName(), roll, before, after);
+            int after = endRule.apply(
+                    before,
+                    movement,
+                    endPosition);
 
-            if (after == (player1 == red ? board.getEndPositionForRed() : board.getEndPositionForBlue())) {
-                System.out.println(player1.getName() + " wins!");
-                break;
+            player.moveTo(after);
+
+            System.out.printf(
+                    "%s rolls %d: %d -> %d%n",
+                    player.getColour(),
+                    roll,
+                    before,
+                    after);
+
+            if (after == endPosition) {
+                System.out.println(player.getColour() + " wins!");
+                return;
             }
 
-            Player temp = player1;
-            player1 = player2;
-            player2 = temp;
+            currentPlayer = (currentPlayer + 1) % players.size();
         }
-        EndRule basicEnd = new BasicEndRule();
-        EndRule exactEnd = new ExactEndRule();
+    }
+
+    private int getEndPosition(Player player) {
+        if (player.getColour() == PlayerColour.RED) {
+            return board.getEndPositionForRed();
+        }
+
+        if (player.getColour() == PlayerColour.BLUE) {
+            return board.getEndPositionForBlue();
+        }
+
+        return board.getEndPositionForRed();
+    }
+
+    private int getMovement(Player player, int roll) {
+        if (player.getColour() == PlayerColour.BLUE) {
+            return -roll;
+        }
+
+        return roll;
     }
 }
