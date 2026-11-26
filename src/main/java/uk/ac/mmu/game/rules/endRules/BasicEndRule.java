@@ -1,5 +1,10 @@
 package uk.ac.mmu.game.rules.endRules;
 
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+
+@Primary
+@Component
 public class BasicEndRule implements EndRule {
 
   @Override

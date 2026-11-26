@@ -1,22 +1,31 @@
 package uk.ac.mmu.game.game.factories;
 
 import java.util.List;
-import java.util.Map;
 import uk.ac.mmu.game.board.Board;
-import uk.ac.mmu.game.dice.factories.DoubleDiceFactory;
+import uk.ac.mmu.game.board.BoardFactory;
+import uk.ac.mmu.game.dice.factories.DiceShakerFactory;
 import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.player.Player;
-import uk.ac.mmu.game.player.PlayerColour;
-import uk.ac.mmu.game.rules.endRules.BasicEndRule;
+import uk.ac.mmu.game.player.PlayerFactory;
+import uk.ac.mmu.game.rules.endRules.EndRule;
 
 public class BasicGameFactory implements GameFactory {
+  private final BoardFactory boardFactory;
+  private final DiceShakerFactory diceShakerFactory;
+  private final EndRule endRule;
+
+  public BasicGameFactory(
+          BoardFactory boardFactory, DiceShakerFactory diceShakerFactory, EndRule endRule) {
+    this.boardFactory = boardFactory;
+    this.diceShakerFactory = diceShakerFactory;
+    this.endRule = endRule;
+  }
+
   @Override
   public Game createGame() {
-    Board board = new Board(5, 5, Map.of());
-
+    Board board = boardFactory.createBoard();
     List<Player> players =
-        List.of(new Player(PlayerColour.BLUE, 25), new Player(PlayerColour.RED, 1));
-
-    return new Game(board, players, new DoubleDiceFactory().create(), new BasicEndRule());
+            List.of(PlayerFactory.createBluePlayer(), PlayerFactory.createRedPlayer());
+    return new Game(board, players, diceShakerFactory.create(), endRule);
   }
 }

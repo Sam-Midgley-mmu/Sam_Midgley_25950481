@@ -44,11 +44,21 @@ public class Game {
         Player player = players.get(currentPlayer);
         int roll = diceShaker.roll();
 
-        int before = player.getPosition();
-        int endPosition = getEndPosition(player);
-        int movement = getMovement(player, roll);
+          int before = player.getPosition();
+          List<Integer> route = board.getRoute(player.getColour());
+          int endPosition;
+          int after;
 
-        int after = endRule.apply(before, movement, endPosition);
+          if (route == null) {
+              endPosition = getEndPosition(player);
+              int movement = getMovement(player, roll);
+              after = endRule.apply(before, movement, endPosition);
+          } else {
+              int endIndex = route.size() - 1;
+              endPosition = route.get(endIndex);
+              int afterIndex = endRule.apply(route.indexOf(before), roll, endIndex);
+              after = route.get(afterIndex);
+          }
 
         player.moveTo(after);
 
@@ -81,7 +91,7 @@ public class Game {
   }
 
   private int getMovement(Player player, int roll) {
-    if (player.getColour() == PlayerColour.BLUE) {
+    if (player.getColour() == PlayerColour.BLUE || player.getColour() == PlayerColour.YELLOW) {
       return -roll;
     }
 

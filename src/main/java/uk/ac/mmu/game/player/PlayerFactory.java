@@ -2,19 +2,19 @@ package uk.ac.mmu.game.player;
 
 public class PlayerFactory {
 
-  public Player createRedPlayer() {
+  public static Player createRedPlayer() {
     return new Player(PlayerColour.RED, 1);
   }
 
-  public Player createBluePlayer() {
+  public static Player createBluePlayer() {
     return new Player(PlayerColour.BLUE, 25);
   }
 
-  public Player createGreenPlayer() {
-    return new Player(PlayerColour.GREEN, 1);
+  public static Player createGreenPlayer() {
+    return new Player(PlayerColour.GREEN, 6);
   }
 
-  public Player createYellowPlayer() {
-    return new Player(PlayerColour.YELLOW, 1);
+  public static Player createYellowPlayer() {
+    return new Player(PlayerColour.YELLOW, 31);
   }
 }

@@ -1,5 +1,8 @@
 package uk.ac.mmu.game.rules.endRules;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class ExactEndRule implements EndRule {
 
   @Override

@@ -2,26 +2,28 @@ package uk.ac.mmu.game;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.game.factories.BasicGameFactory;
 import uk.ac.mmu.game.game.factories.ExactEndGameFactory;
-import uk.ac.mmu.game.game.factories.GameFactory;
+import uk.ac.mmu.game.game.factories.LargeBoardGameFactory;
 
 @SpringBootApplication
 public class Main {
 
-  static void main(String[] args) {
-    SpringApplication.run(Main.class, args);
+     static void main(String[] args) {
+        ConfigurableApplicationContext context = SpringApplication.run(Main.class, args);
 
-    // Create a new game
-    GameFactory gameFactory = new BasicGameFactory();
-    Game game = gameFactory.createGame();
-    System.out.println("Basic game created");
-    game.play();
+        Game game = context.getBean(BasicGameFactory.class).createGame();
+        System.out.println("Basic game created:");
+        game.play();
 
-    GameFactory gamefactory = new ExactEndGameFactory();
-    game = gamefactory.createGame();
-    System.out.println("Exact end game created");
-    game.play();
-  }
+        game = context.getBean(ExactEndGameFactory.class).createGame();
+        System.out.println("Exact end game created:");
+        game.play();
+
+        game = context.getBean(LargeBoardGameFactory.class).createGame();
+        System.out.println("Large board game created:");
+        game.play();
+    }
 }

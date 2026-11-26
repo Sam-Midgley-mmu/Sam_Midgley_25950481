@@ -1,24 +1,31 @@
 package uk.ac.mmu.game.game.factories;
 
 import java.util.List;
-import java.util.Map;
-import uk.ac.mmu.game.board.Board;
-import uk.ac.mmu.game.dice.factories.DoubleDiceFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import uk.ac.mmu.game.board.BoardFactory;
+import uk.ac.mmu.game.dice.factories.DiceShakerFactory;
 import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.player.PlayerColour;
-import uk.ac.mmu.game.rules.endRules.ExactEndRule;
+import uk.ac.mmu.game.rules.endRules.EndRule;
 
 public class ExactEndGameFactory implements GameFactory {
 
-  @Override
-  public Game createGame() {
+    private final BoardFactory boardFactory;
+    private final DiceShakerFactory diceShakerFactory;
+    private final EndRule endRule;
 
-    Board board = new Board(5, 5, Map.of());
+    public ExactEndGameFactory(
+            BoardFactory boardFactory, DiceShakerFactory diceShakerFactory, @Qualifier("exactEndRule") EndRule endRule) {
+        this.boardFactory = boardFactory;
+        this.diceShakerFactory = diceShakerFactory;
+        this.endRule = endRule;
+    }
 
-    List<Player> players =
-        List.of(new Player(PlayerColour.BLUE, 25), new Player(PlayerColour.RED, 1));
-
-    return new Game(board, players, new DoubleDiceFactory().create(), new ExactEndRule());
-  }
+    @Override
+    public Game createGame() {
+        List<Player> players =
+                List.of(new Player(PlayerColour.BLUE, 25), new Player(PlayerColour.RED, 1));
+        return new Game(boardFactory.createBoard(), players, diceShakerFactory.create(), endRule);
+    }
 }
