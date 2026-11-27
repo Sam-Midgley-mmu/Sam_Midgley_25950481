@@ -21,6 +21,7 @@ import uk.ac.mmu.game.dice.DiceShaker;
 import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.player.PlayerColour;
 import uk.ac.mmu.game.rules.endRules.ExactEndRule;
+import uk.ac.mmu.game.rules.hitRules.BasicHitRule;
 
 class GameTest {
 
@@ -150,6 +151,7 @@ class GameTest {
         new Board(1, 2, Map.of()),
         List.of(new Player(colour, startPosition)),
         diceShaker,
-        new ExactEndRule());
+        new ExactEndRule(),
+        new BasicHitRule());
   }
 }

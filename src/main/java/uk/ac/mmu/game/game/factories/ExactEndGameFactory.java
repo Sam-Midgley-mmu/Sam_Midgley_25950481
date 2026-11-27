@@ -8,24 +8,31 @@ import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.player.PlayerColour;
 import uk.ac.mmu.game.rules.endRules.EndRule;
+import uk.ac.mmu.game.rules.hitRules.HitRule;
 
 public class ExactEndGameFactory implements GameFactory {
 
-    private final BoardFactory boardFactory;
-    private final DiceShakerFactory diceShakerFactory;
-    private final EndRule endRule;
+  private final BoardFactory boardFactory;
+  private final DiceShakerFactory diceShakerFactory;
+  private final EndRule endRule;
+  private final HitRule hitRule;
 
-    public ExactEndGameFactory(
-            BoardFactory boardFactory, DiceShakerFactory diceShakerFactory, @Qualifier("exactEndRule") EndRule endRule) {
-        this.boardFactory = boardFactory;
-        this.diceShakerFactory = diceShakerFactory;
-        this.endRule = endRule;
-    }
+  public ExactEndGameFactory(
+      BoardFactory boardFactory,
+      DiceShakerFactory diceShakerFactory,
+      @Qualifier("exactEndRule") EndRule endRule,
+      HitRule hitRule) {
+    this.boardFactory = boardFactory;
+    this.diceShakerFactory = diceShakerFactory;
+    this.endRule = endRule;
+    this.hitRule = hitRule;
+  }
 
-    @Override
-    public Game createGame() {
-        List<Player> players =
-                List.of(new Player(PlayerColour.BLUE, 25), new Player(PlayerColour.RED, 1));
-        return new Game(boardFactory.createBoard(), players, diceShakerFactory.create(), endRule);
-    }
+  @Override
+  public Game createGame() {
+    List<Player> players =
+        List.of(new Player(PlayerColour.BLUE, 25), new Player(PlayerColour.RED, 1));
+    return new Game(
+        boardFactory.createBoard(), players, diceShakerFactory.create(), endRule, hitRule);
+  }
 }

@@ -12,6 +12,4 @@ public class SmallBoardFactory implements BoardFactory {
   public Board createBoard() {
     return new Board(5, 5, Map.of());
   }
-
-
 }

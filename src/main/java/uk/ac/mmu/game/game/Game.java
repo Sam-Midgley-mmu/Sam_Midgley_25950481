@@ -7,6 +7,7 @@ import uk.ac.mmu.game.dice.DiceShaker;
 import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.player.PlayerColour;
 import uk.ac.mmu.game.rules.endRules.EndRule;
+import uk.ac.mmu.game.rules.hitRules.HitRule;
 
 public class Game {
 
@@ -14,14 +15,17 @@ public class Game {
   private final List<Player> players;
   private final DiceShaker diceShaker;
   private final EndRule endRule;
+  private final HitRule hitRule;
   private final AtomicReference<GameState> state = new AtomicReference<>(GameState.READY);
 
-  public Game(Board board, List<Player> players, DiceShaker diceShaker, EndRule endRule) {
+  public Game(
+      Board board, List<Player> players, DiceShaker diceShaker, EndRule endRule, HitRule hitRule) {
 
     this.board = board;
     this.players = players;
     this.diceShaker = diceShaker;
     this.endRule = endRule;
+    this.hitRule = hitRule;
 
     if (this.players.isEmpty()) {
       throw new IllegalArgumentException("A game needs at least one player");
@@ -44,25 +48,43 @@ public class Game {
         Player player = players.get(currentPlayer);
         int roll = diceShaker.roll();
 
-          int before = player.getPosition();
-          List<Integer> route = board.getRoute(player.getColour());
-          int endPosition;
-          int after;
+        int before = player.getPosition();
+        List<Integer> route = board.getRoute(player.getColour());
+        int endPosition;
+        int after;
 
-          if (route == null) {
-              endPosition = getEndPosition(player);
-              int movement = getMovement(player, roll);
-              after = endRule.apply(before, movement, endPosition);
-          } else {
-              int endIndex = route.size() - 1;
-              endPosition = route.get(endIndex);
-              int afterIndex = endRule.apply(route.indexOf(before), roll, endIndex);
-              after = route.get(afterIndex);
+        if (route == null) {
+          endPosition = getEndPosition(player);
+          int movement = getMovement(player, roll);
+          after = endRule.apply(before, movement, endPosition);
+        } else {
+          int endIndex = route.size() - 1;
+          endPosition = route.get(endIndex);
+          int afterIndex = endRule.apply(route.indexOf(before), roll, endIndex);
+          after = route.get(afterIndex);
+        }
+
+        boolean occupied = false;
+        for (Player other : players) {
+          if (other != player && hitRule.hitRule(after, other.getPosition())) {
+            occupied = true;
+            break;
           }
+        }
+
+        if (occupied) {
+          after = before;
+        }
 
         player.moveTo(after);
 
-        System.out.printf("%s rolls %d: %d -> %d%n", player.getColour(), roll, before, after);
+        System.out.printf(
+            "%s rolls %d: %d -> %d%s%n",
+            player.getColour(),
+            roll,
+            before,
+            after,
+            occupied ? " (Space occupied, turn forfeited)" : "");
 
         if (after == endPosition) {
           state.set(GameState.FINISHED);

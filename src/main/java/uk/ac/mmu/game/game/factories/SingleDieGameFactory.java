@@ -1,28 +1,37 @@
 package uk.ac.mmu.game.game.factories;
 
 import java.util.List;
-import java.util.Map;
 import uk.ac.mmu.game.board.Board;
-import uk.ac.mmu.game.dice.DiceShaker;
-import uk.ac.mmu.game.dice.factories.SingleDiceFactory;
+import uk.ac.mmu.game.board.BoardFactory;
+import uk.ac.mmu.game.dice.factories.DiceShakerFactory;
 import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.player.Player;
-import uk.ac.mmu.game.player.PlayerColour;
-import uk.ac.mmu.game.rules.endRules.BasicEndRule;
+import uk.ac.mmu.game.player.PlayerFactory;
 import uk.ac.mmu.game.rules.endRules.EndRule;
+import uk.ac.mmu.game.rules.hitRules.HitRule;
 
 public class SingleDieGameFactory implements GameFactory {
-  @Override
-  public Game createGame() {
-    Board board = new Board(5, 5, Map.of());
+    private final BoardFactory boardFactory;
+    private final DiceShakerFactory diceShakerFactory;
+    private final EndRule endRule;
+    private final HitRule hitRule;
 
-    List<Player> players =
-        List.of(new Player(PlayerColour.BLUE, 1), new Player(PlayerColour.RED, 25));
+    public SingleDieGameFactory(
+            BoardFactory boardFactory,
+            DiceShakerFactory diceShakerFactory,
+            EndRule endRule,
+            HitRule hitRule) {
+        this.boardFactory = boardFactory;
+        this.diceShakerFactory = diceShakerFactory;
+        this.endRule = endRule;
+        this.hitRule = hitRule;
+    }
 
-    DiceShaker dice = new SingleDiceFactory().create();
-
-    EndRule endRule = new BasicEndRule();
-
-    return new Game(board, players, dice, endRule);
-  }
+    @Override
+    public Game createGame() {
+        Board board = boardFactory.createBoard();
+        List<Player> players =
+                List.of(PlayerFactory.createBluePlayer(25), PlayerFactory.createRedPlayer());
+        return new Game(board, players, diceShakerFactory.create(), endRule, hitRule);
+    }
 }

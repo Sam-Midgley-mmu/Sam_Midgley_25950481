@@ -6,8 +6,8 @@ public class PlayerFactory {
     return new Player(PlayerColour.RED, 1);
   }
 
-  public static Player createBluePlayer() {
-    return new Player(PlayerColour.BLUE, 25);
+  public static Player createBluePlayer(int startPosition) {
+    return new Player(PlayerColour.BLUE, startPosition);
   }
 
   public static Player createGreenPlayer() {
@@ -15,6 +15,6 @@ public class PlayerFactory {
   }
 
   public static Player createYellowPlayer() {
-    return new Player(PlayerColour.YELLOW, 31);
+    return new Player(PlayerColour.YELLOW, 36);
   }
 }

@@ -8,24 +8,30 @@ import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.player.Player;
 import uk.ac.mmu.game.player.PlayerFactory;
 import uk.ac.mmu.game.rules.endRules.EndRule;
+import uk.ac.mmu.game.rules.hitRules.HitRule;
 
 public class BasicGameFactory implements GameFactory {
   private final BoardFactory boardFactory;
   private final DiceShakerFactory diceShakerFactory;
   private final EndRule endRule;
+  private final HitRule hitRule;
 
   public BasicGameFactory(
-          BoardFactory boardFactory, DiceShakerFactory diceShakerFactory, EndRule endRule) {
+      BoardFactory boardFactory,
+      DiceShakerFactory diceShakerFactory,
+      EndRule endRule,
+      HitRule hitRule) {
     this.boardFactory = boardFactory;
     this.diceShakerFactory = diceShakerFactory;
     this.endRule = endRule;
+    this.hitRule = hitRule;
   }
 
   @Override
   public Game createGame() {
     Board board = boardFactory.createBoard();
     List<Player> players =
-            List.of(PlayerFactory.createBluePlayer(), PlayerFactory.createRedPlayer());
-    return new Game(board, players, diceShakerFactory.create(), endRule);
+        List.of(PlayerFactory.createBluePlayer(25), PlayerFactory.createRedPlayer());
+    return new Game(board, players, diceShakerFactory.create(), endRule, hitRule);
   }
 }
