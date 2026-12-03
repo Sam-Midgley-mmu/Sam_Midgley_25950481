@@ -1,5 +1,6 @@
 package uk.ac.mmu.game.game;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import uk.ac.mmu.game.board.Board;
@@ -42,6 +43,11 @@ public class Game {
     }
 
     try {
+      List<List<Integer>> routes = new ArrayList<>();
+      for (Player player : players) {
+        routes.add(board.getRoute(player.getColour()));
+      }
+
       int currentPlayer = 0;
 
       while (true) {
@@ -49,7 +55,7 @@ public class Game {
         int roll = diceShaker.roll();
 
         int before = player.getPosition();
-        List<Integer> route = board.getRoute(player.getColour());
+        List<Integer> route = routes.get(currentPlayer);
         int endPosition;
         int after;
 
@@ -62,6 +68,13 @@ public class Game {
           endPosition = route.get(endIndex);
           int afterIndex = endRule.apply(route.indexOf(before), roll, endIndex);
           after = route.get(afterIndex);
+        }
+
+        boolean teleport = false;
+        if (board.hasWormhole(after)) {
+          int entry = after;
+          after = board.teleport(entry);
+          teleport = true;
         }
 
         boolean occupied = false;
@@ -79,11 +92,12 @@ public class Game {
         player.moveTo(after);
 
         System.out.printf(
-            "%s rolls %d: %d -> %d%s%n",
+            "%s rolls %d: %d -> %d%s%s%n",
             player.getColour(),
             roll,
             before,
             after,
+            teleport ? " (Space 19 Wormhole hit! Warped to 14)" : "",
             occupied ? " (Space occupied, turn forfeited)" : "");
 
         if (after == endPosition) {

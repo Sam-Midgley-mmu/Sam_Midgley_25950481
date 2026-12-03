@@ -8,9 +8,6 @@ public class FixedDiceFactory implements DiceShakerFactory {
   private final List<Integer> rolls;
 
   public FixedDiceFactory(List<Integer> rolls) {
-    if (rolls == null || rolls.isEmpty()) {
-      throw new IllegalArgumentException("A fixed dice needs at least one roll");
-    }
     this.rolls = List.copyOf(rolls);
   }
 

@@ -8,8 +8,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class SmallBoardFactory implements BoardFactory {
 
+
   @Override
   public Board createBoard() {
-    return new Board(5, 5, Map.of());
+    return new Board(5,5, Map.of());
   }
 }

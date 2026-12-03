@@ -1,38 +1,38 @@
 package uk.ac.mmu.game.game.factories;
 
 import java.util.List;
-import org.springframework.beans.factory.annotation.Qualifier;
+import java.util.function.Supplier;
+import uk.ac.mmu.game.board.Board;
 import uk.ac.mmu.game.board.BoardFactory;
 import uk.ac.mmu.game.dice.factories.DiceShakerFactory;
 import uk.ac.mmu.game.game.Game;
 import uk.ac.mmu.game.player.Player;
-import uk.ac.mmu.game.player.PlayerColour;
 import uk.ac.mmu.game.rules.endRules.EndRule;
 import uk.ac.mmu.game.rules.hitRules.HitRule;
 
-public class ExactEndGameFactory implements GameFactory {
-
+public class ConfigurableGameFactory implements GameFactory {
   private final BoardFactory boardFactory;
   private final DiceShakerFactory diceShakerFactory;
   private final EndRule endRule;
   private final HitRule hitRule;
+  private final Supplier<List<Player>> playersSupplier;
 
-  public ExactEndGameFactory(
+  public ConfigurableGameFactory(
       BoardFactory boardFactory,
       DiceShakerFactory diceShakerFactory,
-      @Qualifier("exactEndRule") EndRule endRule,
-      HitRule hitRule) {
+      EndRule endRule,
+      HitRule hitRule,
+      Supplier<List<Player>> playersSupplier) {
     this.boardFactory = boardFactory;
     this.diceShakerFactory = diceShakerFactory;
     this.endRule = endRule;
     this.hitRule = hitRule;
+    this.playersSupplier = playersSupplier;
   }
 
   @Override
   public Game createGame() {
-    List<Player> players =
-        List.of(new Player(PlayerColour.BLUE, 25), new Player(PlayerColour.RED, 1));
-    return new Game(
-        boardFactory.createBoard(), players, diceShakerFactory.create(), endRule, hitRule);
+    Board board = boardFactory.createBoard();
+    return new Game(board, playersSupplier.get(), diceShakerFactory.create(), endRule, hitRule);
   }
 }
